@@ -24,8 +24,8 @@ harness-arcade/
 │  ├─ perspectives.md      # 縛り方の切り口
 │  ├─ symptoms/            # 症状ごとのヒント
 │  └─ troubleshooting.md   # ハーネスが動かないとき
-├─ templates/
-│  └─ session-log.md       # 記録のテンプレート
+├─ skills/
+│  └─ session-log/         # 記録用の skill（devcontainer でユーザーの skill として使える）
 └─ workspace/              # ここに実装する（または fork して別リポジトリで）
    └─ journal/             # 自分の記録（1 セッション 1 ファイル）
 ```
@@ -34,9 +34,10 @@ harness-arcade/
 |---|---|
 | ゲーム要件（MUST/SHOULD/MAY） | ゲーム本体（フロント・バックエンド） |
 | 共通機能の要件（ユーザー・記録） | ユーザー登録・ログイン・記録 |
-| ステージ要件と確認シナリオ | CLAUDE.md、`.claude/settings.json`、hooks、skills、サブエージェント |
+| ステージ要件と確認シナリオ | CLAUDE.md、`.claude/settings.json`、hooks、skills（記録用以外）、サブエージェント |
 | フィクスチャ（ゲームのルールの入力 → 期待結果） | フィクスチャを読むテスト |
 | 設計の問い・ヒント | — |
+| 記録用の skill（`session-log`） | — |
 | 開発環境（devcontainer） | — |
 
 ## 要件の読み方
@@ -49,7 +50,9 @@ harness-arcade/
 
 ## 進め方
 
-学習の軸は「ゲーム」ではなく「ハーネスのステージ」（[requirements/stages/](requirements/stages/)）。ステージの要件はどのゲームでも満たせるように書いてある。「好きなゲーム × ステージ」で進める。
+最初に [ゲーム](requirements/games/) を 1 つ選び、そのゲーム 1 本を `workspace/` で作りながら全ステージを進める。ゲームごとにフォルダやアプリを分けない。2 つ目のゲームは卒業で足す。
+
+学習の軸は「ゲーム」ではなく「ハーネスのステージ」（[requirements/stages/](requirements/stages/)）。ステージの要件はどのゲームでも満たせるように書いてある。
 
 毎ステージ「ハーネスなしでやらせる → 困るところを見る → ハーネスで直す」の流れにする。
 
@@ -64,22 +67,10 @@ harness-arcade/
 - **事実はセッションから、判断は人が書く**
   - セッションから取るもの: セッション ID、開始・終了時刻、自分の指示、中断した回数、ツール呼び出しの回数、失敗したコマンド、拒否された操作、テストの実行回数と失敗回数、編集したファイル、コンパクションの有無
   - 人が書くもの: このセッションの目的、結果の評価、やり直した理由、ハーネス化の候補を採用するか
-- 記録の形自体も段階を踏んで育てる
-  1. 最初は [テンプレート](templates/session-log.md) を手で埋める
-  2. 面倒になったら、記録用の skill を自分で作る（最初の skill の題材にちょうどいい）
-  3. 記録し忘れるようになったら、hook でリマインドする
+- 記録には、リポジトリが渡す skill [`session-log`](skills/session-log/SKILL.md) を使う。devcontainer では最初からユーザーの skill として入っているので、セッションの終わりや次のセッションの始めに「記録して」と頼む
+  - 事実はトランスクリプトからスクリプトで集め、判断が要ることはユーザーに聞いて、`workspace/journal/` に 1 ファイルで書く
+  - 記録し忘れるようになったら、hook でリマインドする（ステージ 3 の MAY）
 - 記録（要約した md）は git にコミットして残す。トランスクリプトそのものはコミットしない（`.env` の中身など、秘密情報が混ざることがある）
-
-#### 記録 skill の要件
-
-- **MUST**
-  - 対象のセッションを選べる（直近のセッション / 指定したセッション）
-  - フォーマットのうち、セッションから取れる項目は自動で埋める
-  - 判断が要る項目はユーザーに聞く
-  - `journal/` に 1 ファイルとして保存する
-  - トランスクリプトの生の内容（特に秘密情報）を記録にそのまま貼らない
-- **SHOULD**: ハーネス化の候補を提案し、どれを採用するかユーザーに選ばせる
-- **MAY**: `journal/` 全体を振り返り、繰り返し出ている困りごとを一覧にする（次に作るハーネスを決める材料）
 
 ## 開発環境（devcontainer）
 
@@ -107,7 +98,7 @@ VS Code の Dev Containers で開く（Docker が必要）。先に `.devcontain
 | `/arcade/workspace` | `workspace/`（作業場所。VS Code はここを開く） | 可 |
 | `/arcade/requirements/games` `/arcade/requirements/common` | ゲーム要件・共通機能の要件 | 不可 |
 | `/arcade/fixtures` | フィクスチャ | 可（守る仕組みはステージ 3 で自分で作る） |
-| `/arcade/templates` | 記録のテンプレート | 不可 |
+| `~/.claude/skills/session-log` | 記録用の skill | 不可 |
 
 - `requirements/stages/`・`hints/`・`.devcontainer/`・親リポジトリの `.git` は渡さない。ステージとヒントはホスト側で読む
 - コンテナの中で git を使うときは、`workspace/` で `git init` して独立したリポジトリにする（親リポジトリは `workspace/` の中身を追跡しない）

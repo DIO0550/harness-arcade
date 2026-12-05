@@ -69,12 +69,13 @@ services:
       - ../workspace:/arcade/workspace
       - ../requirements/games:/arcade/requirements/games:ro
       - ../requirements/common:/arcade/requirements/common:ro
-      - ../templates:/arcade/templates:ro
       # フィクスチャは書き換えられる。エージェントに書き換えさせない仕組みはステージ 3 で学習者が作る
       - ../fixtures:/arcade/fixtures
       # ~/.claude（セッションのトランスクリプト・ユーザー設定・ログイン情報）をコンテナの外に残す。
       # devcontainer を作り直しても /resume で前のセッションが見える
       - claude-config:/home/vscode/.claude
+      # 記録用の skill をユーザーの skill として渡す（workspace の .claude/ は学習者が作るので使わない）
+      - ../skills/session-log:/home/vscode/.claude/skills/session-log:ro
     # 権限を持たせない
     cap_drop:
       - ALL

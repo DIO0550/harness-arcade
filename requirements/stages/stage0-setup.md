@@ -6,7 +6,8 @@
 
 - devcontainer で起動できる / compose で PostgreSQL が立ち上がる / Spring Boot と React + React Router の雛形が起動する
 - CLAUDE.md に、スタック・ビルドとテストのコマンド・ディレクトリ構成を書く
-- 記録のテンプレート（[`templates/session-log.md`](../../templates/session-log.md)）を `journal/` に置き、最初のセッションから手で記録を始める
+- 作るゲームを 1 つ選ぶ（[ゲーム要件](../games/)）
+- 最初のセッションから、記録用の skill（`session-log`）で `journal/` に記録を付け始める
 - ユーザー設定（`~/.claude/settings.json`）で `cleanupPeriodDays` を大きな値（例: `36500`）にし、`~/.claude` を devcontainer の外に永続化して、トランスクリプトが消えないようにする
   - `0` は無期限ではなく設定エラーになる（最小値は 1）
 
