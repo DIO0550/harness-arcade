@@ -1,0 +1,44 @@
+# app コンテナから接続を許可するドメイン（1 行に 1 つ）
+#
+# - "example.com"  は example.com だけに一致
+# - ".example.com" は example.com とそのサブドメインすべてに一致
+# - 変更後はホスト側の .devcontainer で `docker compose exec proxy reload` を実行して反映（再起動は不要）
+# - 足りないときは `docker compose logs proxy` の TCP_DENIED の行を見て追加する
+#
+# app コンテナの中からはこのファイルを書き換えられない（compose.yaml で読み取り専用にしている）
+
+# --- Claude Code ---
+# 根拠: https://code.claude.com/docs/en/network-config#network-access-requirements
+api.anthropic.com
+claude.ai
+platform.claude.com
+.frame.claudeusercontent.com
+
+# --- GitHub（git clone / push、gh）---
+github.com
+api.github.com
+codeload.github.com
+# Gradle の配布物は GitHub のリリースから取得される
+.githubusercontent.com
+
+# --- npm（React / Vite）---
+registry.npmjs.org
+
+# --- Java: Maven Central / Gradle / Spring Initializr ---
+repo.maven.apache.org
+repo1.maven.org
+plugins.gradle.org
+plugins-artifacts.gradle.org
+services.gradle.org
+downloads.gradle.org
+start.spring.io
+
+# --- VS Code（Dev Containers で開くとき）---
+# 根拠: https://code.visualstudio.com/docs/remote/faq#_what-are-the-connectivity-requirements-for-vs-code-server
+# VS Code Server 本体はホスト側でダウンロードしてコンテナに転送されるので不要。拡張機能のインストールに使う
+marketplace.visualstudio.com
+.gallery.vsassets.io
+.gallerycdn.vsassets.io
+# Java の拡張機能が追加のファイルを取得することがある。必要なときだけ外す
+#download.visualstudio.microsoft.com
+#download.microsoft.com

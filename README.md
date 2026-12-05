@@ -83,23 +83,34 @@ harness-arcade/
 
 ## 開発環境（devcontainer）
 
-VS Code の Dev Containers（または devcontainer CLI）で開く。Docker が必要。
+VS Code の Dev Containers で開く（Docker が必要）。先に `.devcontainer/.env.example` を `.devcontainer/.env` にコピーし、`USER_UID` / `USER_GID` をホストの `id -u` / `id -g` に合わせる。
 
-| 中身 | 内容 |
+構成は [DIO0550/skill-sandbox](https://github.com/DIO0550/skill-sandbox) を流用し、DB を足したもの。
+
+| コンテナ | 役割 |
 |---|---|
-| ツール | JDK 21、Node.js 24（corepack 有効）、GitHub CLI、Claude Code、`psql` |
-| DB | compose の `db` サービス（PostgreSQL 17）。DB 名・ユーザー・パスワードはすべて `arcade` |
-| ポート | 5173（Vite）、8080（Spring Boot） |
-| `~/.claude` | 名前付きボリューム `claude-config` に永続化。devcontainer を作り直してもトランスクリプトが残る |
+| `app` | 開発用。JDK 21、Node.js 24（corepack 有効）、GitHub CLI、Claude Code、`psql`。権限（Linux capabilities）を持たない |
+| `firewall` | `app` のネットワークを持ち、`proxy:3128` と `db:5432` 以外への通信を iptables で拒否する |
+| `proxy` | Squid。許可リストのドメインだけを外へ中継し、すべての接続をログに出す |
+| `db` | PostgreSQL 17。DB 名・ユーザー・パスワードはすべて `arcade` |
 
-- Spring Boot は環境変数 `SPRING_DATASOURCE_URL` / `_USERNAME` / `_PASSWORD` で `db` に繋がる（設定済み）。`psql` も引数なしで繋がる
-- Vite は `--host` を付けて起動しないと、ホストのブラウザから開けない
-- トランスクリプトの保管期間（`cleanupPeriodDays`、既定 30 日）はボリュームでは延びない。ユーザー設定で伸ばすのはステージ 0 の MUST
+- ポート: 5173（Vite）、8080（Spring Boot）。Vite は `--host` を付けて起動する
+- Spring Boot は環境変数 `SPRING_DATASOURCE_*` で `db` に繋がる（設定済み）。`psql` も引数なしで繋がる
+- `~/.claude` は名前付きボリューム `claude-config` に永続化している。devcontainer を作り直してもトランスクリプトが残る。保管期間（`cleanupPeriodDays`、既定 30 日）をユーザー設定で伸ばすのはステージ 0 の MUST
 
-### 外向き通信の制限
+### 外向き通信の制限と監視
 
-コンテナからの外向き通信は、`.devcontainer/init-firewall.sh` の許可リスト（npm・Maven Central・Gradle・GitHub・Anthropic・VS Code Marketplace など）以外を拒否する。
+`app` から外へ出られるのは `proxy` 経由の HTTP(S) だけで、宛先は [`.devcontainer/proxy/allowed-domains.txt`](.devcontainer/proxy/allowed-domains.txt) のドメインに限られる（npm・Maven Central・Gradle・GitHub・Anthropic・VS Code Marketplace など）。
 
-- ファイアウォールはコンテナ起動時に root の `entrypoint.sh` が張る。開発ユーザー（`vscode`）には sudo がないので、**コンテナの中のエージェントはファイアウォールを外せない**
-- 通信先を足すときは `ALLOWED_DOMAINS` に追記してコンテナを再起動する
-- 困ったときは [troubleshooting.md](hints/troubleshooting.md)
+- `app` は外への経路がない内部ネットワークにいて、さらに `firewall` の iptables で `proxy` と `db` 以外への接続を拒否している。プロキシを通さない通信や、IP アドレス直指定での接続はできない
+- HTTPS の中身は復号しない。接続先のドメインに加えて、TLS で名乗るサーバー名（SNI）も許可リストと照らすので、許可ドメインを名乗って別のサイトへ繋ぐこともできない
+- `app` の中からは `.devcontainer/` を書き換えられない（読み取り専用）。エージェントが許可リストを広げることはできない
+
+ホスト側の `.devcontainer` フォルダで次を実行する。
+
+```bash
+docker compose logs -f proxy        # 接続のログ（TCP_TUNNEL = 通した / TCP_DENIED = 拒否した）
+docker compose exec proxy reload    # allowed-domains.txt の変更を反映する（再起動は不要）
+```
+
+困ったときは [troubleshooting.md](hints/troubleshooting.md)。

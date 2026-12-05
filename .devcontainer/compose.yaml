@@ -1,0 +1,164 @@
+# このファイルと .env はこのフォルダ（.devcontainer）に置く。docker compose はこのフォルダで実行する。
+# 構成は DIO0550/skill-sandbox を流用し、db（PostgreSQL）を足している。
+#
+#   app      開発用コンテナ。firewall のネットワーク名前空間に相乗りし、権限を持たない
+#   firewall iptables で、app から proxy と db 以外への通信を拒否する
+#   proxy    許可リストにあるドメインだけ外へ中継し、すべての接続をログに出す
+#   db       PostgreSQL。内部ネットワークにだけいる
+#
+# プロジェクト名を固定して、Dev Containers から起動しても docker compose から操作できるようにする
+name: harness-arcade
+
+services:
+  app:
+    build:
+      context: ./app
+      args:
+        USER_UID: ${USER_UID:-1000}
+        USER_GID: ${USER_GID:-1000}
+    image: harness-arcade-app:latest
+    # firewall・proxy・db を Compose が再起動・再作成したら、app も起動し直す。
+    # app は firewall のネットワーク名前空間を借りているので、起動し直さないと
+    # 古い名前空間に取り残されて通信できなくなる。
+    depends_on:
+      firewall:
+        condition: service_healthy
+        restart: true
+      proxy:
+        condition: service_healthy
+        restart: true
+      db:
+        condition: service_healthy
+        restart: true
+    # firewall コンテナのネットワーク名前空間に相乗りする。
+    # そこは外部への経路がない内部ネットワークで、さらに iptables で
+    # proxy:3128 と db:5432 以外への通信を拒否している。外に出られるのは proxy 経由で、
+    # 許可リストにあるドメインだけ。
+    network_mode: service:firewall
+    # firewall コンテナが Compose を介さずに再起動すると、app は通信手段を失う（制限が外れることはない）。
+    # その状態を `docker compose ps` で unhealthy として見えるようにする。
+    healthcheck:
+      test: ["CMD-SHELL", "awk 'NR>2 && $$1 != \"lo:\" {found=1} END {exit !found}' /proc/net/dev"]
+      interval: 10s
+      timeout: 3s
+      retries: 1
+    environment:
+      HTTPS_PROXY: http://proxy:3128
+      HTTP_PROXY: http://proxy:3128
+      https_proxy: http://proxy:3128
+      http_proxy: http://proxy:3128
+      NO_PROXY: localhost,127.0.0.1,db
+      no_proxy: localhost,127.0.0.1,db
+      # 許可リストに入れていない通信先を使う機能を止める（エラーレポート、claude.ai の MCP コネクタ）。
+      # CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC などは機能フラグの取得まで止めるので設定しない
+      DISABLE_ERROR_REPORTING: "1"
+      ENABLE_CLAUDEAI_MCP_SERVERS: "false"
+      # Spring Boot はこの環境変数をそのまま datasource の設定として読む
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-arcade}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-arcade}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-arcade}
+      # psql は引数なしで db に繋がる
+      PGHOST: db
+      PGDATABASE: ${POSTGRES_DB:-arcade}
+      PGUSER: ${POSTGRES_USER:-arcade}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-arcade}
+    volumes:
+      - ..:/workspace
+      # 通信制限の設定（許可リストなど）は、コンテナの中から書き換えられないようにする
+      - ./:/workspace/.devcontainer:ro
+      # ~/.claude（セッションのトランスクリプト・ユーザー設定・ログイン情報）をコンテナの外に残す。
+      # devcontainer を作り直しても /resume で前のセッションが見える
+      - claude-config:/home/vscode/.claude
+    # 権限を持たせない
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      # Docker の tmpfs は既定で noexec。ビルドツールが /tmp に置いたものを実行できるよう exec を付ける
+      - /tmp:size=1g,exec,mode=1777
+
+  firewall:
+    build: ./firewall
+    image: harness-arcade-firewall:latest
+    init: true
+    depends_on:
+      proxy:
+        condition: service_healthy
+        # proxy や db が作り直されて IP アドレスが変わっても、ルールを設定し直す
+        restart: true
+      db:
+        condition: service_healthy
+        restart: true
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "test", "-f", "/run/firewall-ready"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    # iptables を設定する権限だけを持つ。app 側には与えない
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_ADMIN
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /run
+    pids_limit: 32
+    mem_limit: 64m
+    restart: unless-stopped
+
+  proxy:
+    build: ./proxy
+    image: harness-arcade-proxy:latest
+    # 内部ネットワークと外部ネットワークの両方に足を持つ唯一のコンテナ。ポートはホストに公開しない
+    networks:
+      - internal
+      - egress
+    volumes:
+      # ディレクトリごとマウントするので、エディタで保存し直しても反映される
+      - ./proxy:/etc/squid/arcade:ro
+    healthcheck:
+      test: ["CMD", "squid", "-k", "check", "-f", "/etc/squid/arcade/squid.conf"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    pids_limit: 256
+    mem_limit: 256m
+    restart: unless-stopped
+
+  db:
+    image: postgres:17
+    networks:
+      - internal
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-arcade}
+      POSTGRES_USER: ${POSTGRES_USER:-arcade}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-arcade}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+networks:
+  internal:
+    internal: true
+  egress:
+
+volumes:
+  claude-config:
+  pgdata:
