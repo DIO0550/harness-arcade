@@ -6,7 +6,6 @@
 
 | ステージ | テーマ | 主に学ぶもの |
 |---|---|---|
-| [0](stage0-setup.md) | 準備 | devcontainer、Claude Code の導入、最初の CLAUDE.md |
 | [1](stage1-requirements.md) | 要件を渡して作らせる | 要件の渡し方、計画してから実装させる流れ |
 | [2](stage2-loop.md) | ループ | フィクスチャのテスト、「テストが通るまで直す」を回す、完了条件 |
 | [3](stage3-hooks.md) | hooks | 編集後の自動チェック、危ない操作のブロック、終了前のテスト強制 |

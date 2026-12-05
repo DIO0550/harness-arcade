@@ -58,6 +58,10 @@ RUN export HOME=/opt/claude \
     && chmod -R go-w,a+rX "$HOME" \
     && claude --version
 
+# セッションのトランスクリプトを消さない（既定は 30 日で自動削除）。
+# managed settings はユーザー設定・プロジェクト設定より優先され、root 所有なのでコンテナの中から変えられない
+COPY managed-settings.json /etc/claude-code/managed-settings.json
+
 # ubuntu:24.04 の uid 1000 の ubuntu ユーザーを、ホストに合わせた uid / gid の開発ユーザーに作り直す
 RUN if [ "${USER_UID}" = "0" ]; then echo "USER_UID must not be 0: the dev user has to be non-root" >&2; exit 1; fi \
     && userdel -r ubuntu 2>/dev/null || true \

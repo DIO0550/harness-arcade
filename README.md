@@ -87,7 +87,7 @@ VS Code の Dev Containers で開く（Docker が必要）。先に `.devcontain
 
 - ポート: 5173（Vite）、8080（Spring Boot）。Vite は `--host` を付けて起動する
 - Spring Boot は環境変数 `SPRING_DATASOURCE_*` で `db` に繋がる（設定済み）。`psql` も引数なしで繋がる
-- `~/.claude` は名前付きボリューム `claude-config` に永続化している。devcontainer を作り直してもトランスクリプトが残る。保管期間（`cleanupPeriodDays`、既定 30 日）をユーザー設定で伸ばすのはステージ 0 の MUST
+- セッションのトランスクリプトはずっと残す。`~/.claude` は名前付きボリューム `claude-config` に置いているので devcontainer を作り直しても消えず、保管期間も `/etc/claude-code/managed-settings.json` で `cleanupPeriodDays: 36500`（約 100 年。既定は 30 日）にしてある。managed settings はユーザー設定やプロジェクト設定より優先されるので、コンテナの中から短くすることはできない
 
 ### コンテナに渡すもの
 
