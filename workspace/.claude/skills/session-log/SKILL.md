@@ -9,10 +9,12 @@ description: Claude Code のセッションを振り返り、journal/ に 1 セ�
 
 ## 手順
 
+コマンドはプロジェクトのルート（`workspace/`）で実行する。
+
 ### 1. 対象のセッションを選ぶ
 
 ```bash
-node ~/.claude/skills/session-log/scripts/session-facts.mjs --list
+node .claude/skills/session-log/scripts/session-facts.mjs --list
 ```
 
 作業フォルダのセッションが新しい順に出る（`first_prompt` は最初の指示）。いま実行しているこのセッション自体も一覧に入るので、既定の候補は「このセッションを除いて最も新しいもの」とし、どれを記録するかユーザーに確認する。
@@ -20,7 +22,7 @@ node ~/.claude/skills/session-log/scripts/session-facts.mjs --list
 ### 2. 事実を集める
 
 ```bash
-node ~/.claude/skills/session-log/scripts/session-facts.mjs <session-id>
+node .claude/skills/session-log/scripts/session-facts.mjs <session-id>
 ```
 
 | 出力 | 記録のどこに使うか |

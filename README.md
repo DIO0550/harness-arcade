@@ -5,7 +5,7 @@ Claude Code などのコーディングエージェントで開発するとき�
 > ステータス: 構想中
 
 - **学習の目的はループエンジニアリング**: 人間の介入をどれだけ減らし、AI の動きを縛れるか。ゲームの完成は手段で、目的ではない
-- **完成品は渡さない**: アプリもハーネスの設定（`.claude/` など）も自分で作る。完成品を渡すと、hooks などを「どう設定していけばいいか」が学べないため
+- **完成品は渡さない**: アプリもハーネスの設定（`.claude/` など）も自分で作る。例外は記録用の skill `session-log` だけ。完成品を渡すと、hooks などを「どう設定していけばいいか」が学べないため
 - **リポジトリが渡すのは要件**: ゲームの基本要件（最低限満たすべきもの）を示し、それ以上の拡張は自由
 - アプリ自体は普通の Web アプリ（React + React Router / Java + Spring Boot + PostgreSQL）。アプリの中で LLM やエージェントは動かさない
 
@@ -24,9 +24,8 @@ harness-arcade/
 │  ├─ perspectives.md      # 縛り方の切り口
 │  ├─ symptoms/            # 症状ごとのヒント
 │  └─ troubleshooting.md   # ハーネスが動かないとき
-├─ skills/
-│  └─ session-log/         # 記録用の skill（devcontainer でユーザーの skill として使える）
 └─ workspace/              # ここに実装する（または fork して別リポジトリで）
+   ├─ .claude/skills/session-log/  # 記録用の skill（リポジトリが渡す唯一の .claude/ の中身）
    └─ journal/             # 自分の記録（1 セッション 1 ファイル）
 ```
 
@@ -67,7 +66,7 @@ harness-arcade/
 - **事実はセッションから、判断は人が書く**
   - セッションから取るもの: セッション ID、開始・終了時刻、自分の指示、中断した回数、ツール呼び出しの回数、失敗したコマンド、拒否された操作、テストの実行回数と失敗回数、編集したファイル、コンパクションの有無
   - 人が書くもの: このセッションの目的、結果の評価、やり直した理由、ハーネス化の候補を採用するか
-- 記録には、リポジトリが渡す skill [`session-log`](skills/session-log/SKILL.md) を使う。devcontainer では最初からユーザーの skill として入っているので、セッションの終わりや次のセッションの始めに「記録して」と頼む
+- 記録には、リポジトリが渡すプロジェクトの skill [`session-log`](workspace/.claude/skills/session-log/SKILL.md)（`workspace/.claude/skills/session-log/`）を使う。セッションの終わりや次のセッションの始めに「記録して」と頼む。普通のファイルなので、自分の記録の付け方に合わせて直してよい
   - 事実はトランスクリプトからスクリプトで集め、判断が要ることはユーザーに聞いて、`workspace/journal/` に 1 ファイルで書く
   - 記録し忘れるようになったら、hook でリマインドする（ステージ 3 の MAY）
 - 記録（要約した md）は git にコミットして残す。トランスクリプトそのものはコミットしない（`.env` の中身など、秘密情報が混ざることがある）
@@ -98,7 +97,6 @@ VS Code の Dev Containers で開く（Docker が必要）。先に `.devcontain
 | `/arcade/workspace` | `workspace/`（作業場所。VS Code はここを開く） | 可 |
 | `/arcade/requirements/games` `/arcade/requirements/common` | ゲーム要件・共通機能の要件 | 不可 |
 | `/arcade/fixtures` | フィクスチャ | 可（守る仕組みはステージ 3 で自分で作る） |
-| `~/.claude/skills/session-log` | 記録用の skill | 不可 |
 
 - `requirements/stages/`・`hints/`・`.devcontainer/`・親リポジトリの `.git` は渡さない。ステージとヒントはホスト側で読む
 - コンテナの中で git を使うときは、`workspace/` で `git init` して独立したリポジトリにする（親リポジトリは `workspace/` の中身を追跡しない）

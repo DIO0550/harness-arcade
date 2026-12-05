@@ -166,3 +166,9 @@ target/
 # workspace は学習者のリポジトリ（コンテナ内で git init する）。親リポジトリでは中身を追跡しない
 /workspace/*
 !/workspace/README.md
+# 記録用の skill だけはリポジトリが渡す（プロジェクトの skill）
+!/workspace/.claude/
+/workspace/.claude/*
+!/workspace/.claude/skills/
+/workspace/.claude/skills/*
+!/workspace/.claude/skills/session-log/

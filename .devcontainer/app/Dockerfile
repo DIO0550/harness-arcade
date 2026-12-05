@@ -73,8 +73,7 @@ RUN if [ "${USER_UID}" = "0" ]; then echo "USER_UID must not be 0: the dev user 
 USER ${USERNAME}
 
 # Gradle と Maven は HTTPS_PROXY 環境変数を読まないので、プロキシを設定ファイルで渡す
-# ~/.claude/skills はマウント先より先に開発ユーザーの持ち物として作っておく（Docker に root で作らせない）
-RUN mkdir -p ~/.gradle ~/.m2 ~/.claude/skills/session-log \
+RUN mkdir -p ~/.gradle ~/.m2 ~/.claude \
     && printf '%s\n' \
         'systemProp.http.proxyHost=proxy' 'systemProp.http.proxyPort=3128' \
         'systemProp.https.proxyHost=proxy' 'systemProp.https.proxyPort=3128' \
