@@ -1,0 +1,48 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ..:/workspace:cached
+      # ~/.claude（セッションのトランスクリプト・ユーザー設定・ログイン情報）を
+      # コンテナの外に残す。devcontainer を作り直しても /resume で前のセッションが見える。
+      - claude-config:/home/vscode/.claude
+    environment:
+      # Spring Boot はこの環境変数をそのまま datasource の設定として読む
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-arcade}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-arcade}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-arcade}
+      PGHOST: db
+      PGDATABASE: ${POSTGRES_DB:-arcade}
+      PGUSER: ${POSTGRES_USER:-arcade}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-arcade}
+    # init-firewall.sh が iptables / ipset を操作するために必要な権限
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    # ファイアウォールの初期化を root のエントリポイントで済ませ、開発ユーザーには sudo を渡さない
+    entrypoint: ["bash", "/workspace/.devcontainer/entrypoint.sh"]
+    command: ["sleep", "infinity"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-arcade}
+      POSTGRES_USER: ${POSTGRES_USER:-arcade}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-arcade}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  claude-config:
+  pgdata:
