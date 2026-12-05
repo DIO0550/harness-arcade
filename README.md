@@ -5,7 +5,7 @@ Claude Code などのコーディングエージェントで開発するとき�
 > ステータス: 構想中
 
 - **学習の目的はループエンジニアリング**: 人間の介入をどれだけ減らし、AI の動きを縛れるか。ゲームの完成は手段で、目的ではない
-- **完成品は渡さない**: アプリもハーネスの設定（`.claude/` など）も自分で作る。例外は記録用の skill `session-log` だけ。完成品を渡すと、hooks などを「どう設定していけばいいか」が学べないため
+- **完成品は渡さない**: アプリもハーネスの設定（`.claude/` など）も自分で作る。例外は記録用の skill `session-log` と、セッションを残す設定（`.claude/settings.json` の `cleanupPeriodDays`）だけ。完成品を渡すと、hooks などを「どう設定していけばいいか」が学べないため
 - **リポジトリが渡すのは要件**: ゲームの基本要件（最低限満たすべきもの）を示し、それ以上の拡張は自由
 - アプリ自体は普通の Web アプリ（React + React Router / Java + Spring Boot + PostgreSQL）。アプリの中で LLM やエージェントは動かさない
 
@@ -25,7 +25,9 @@ harness-arcade/
 │  ├─ symptoms/            # 症状ごとのヒント
 │  └─ troubleshooting.md   # ハーネスが動かないとき
 └─ workspace/              # ここに実装する（または fork して別リポジトリで）
-   ├─ .claude/skills/session-log/  # 記録用の skill（リポジトリが渡す唯一の .claude/ の中身）
+   ├─ .claude/
+   │  ├─ settings.json     # セッションを残す設定（cleanupPeriodDays: 9999）
+   │  └─ skills/session-log/  # 記録用の skill
    └─ journal/             # 自分の記録（1 セッション 1 ファイル）
 ```
 
@@ -33,7 +35,7 @@ harness-arcade/
 |---|---|
 | ゲーム要件（MUST/SHOULD/MAY） | ゲーム本体（フロント・バックエンド） |
 | 共通機能の要件（ユーザー・記録） | ユーザー登録・ログイン・記録 |
-| ステージ要件と確認シナリオ | CLAUDE.md、`.claude/settings.json`、hooks、skills（記録用以外）、サブエージェント |
+| ステージ要件と確認シナリオ | CLAUDE.md、`.claude/settings.json` に足す設定、hooks、skills（記録用以外）、サブエージェント |
 | フィクスチャ（ゲームのルールの入力 → 期待結果） | フィクスチャを読むテスト |
 | 設計の問い・ヒント | — |
 | 記録用の skill（`session-log`） | — |
@@ -86,7 +88,7 @@ VS Code の Dev Containers で開く（Docker が必要）。先に `.devcontain
 
 - ポート: 5173（Vite）、8080（Spring Boot）。Vite は `--host` を付けて起動する
 - Spring Boot は環境変数 `SPRING_DATASOURCE_*` で `db` に繋がる（設定済み）。`psql` も引数なしで繋がる
-- セッションのトランスクリプトはずっと残す。`~/.claude` は名前付きボリューム `claude-config` に置いているので devcontainer を作り直しても消えず、保管期間も `/etc/claude-code/managed-settings.json` で `cleanupPeriodDays: 36500`（約 100 年。既定は 30 日）にしてある。managed settings はユーザー設定やプロジェクト設定より優先されるので、コンテナの中から短くすることはできない
+- セッションのトランスクリプトはずっと残す。`~/.claude` は名前付きボリューム `claude-config` に置いているので devcontainer を作り直しても消えず、保管期間もプロジェクトの設定 `workspace/.claude/settings.json` で `cleanupPeriodDays: 9999`（既定は 30 日。`0` は無期限ではなく設定エラーになる）にしてある
 
 ### コンテナに渡すもの
 
