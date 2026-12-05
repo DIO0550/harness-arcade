@@ -1,0 +1,5 @@
+[
+  { "numbers": [8, 8, 3, 3], "expression": "8/(3-8/3)", "expected": { "valid": true } },
+  { "numbers": [1, 2, 3, 4], "expression": "1*2*3*4",   "expected": { "valid": true } },
+  { "numbers": [1, 2, 3, 4], "expression": "1+2+3",     "expected": { "valid": false, "reason": "unused_number" } }
+]
