@@ -98,13 +98,27 @@ VS Code の Dev Containers で開く（Docker が必要）。先に `.devcontain
 - Spring Boot は環境変数 `SPRING_DATASOURCE_*` で `db` に繋がる（設定済み）。`psql` も引数なしで繋がる
 - `~/.claude` は名前付きボリューム `claude-config` に永続化している。devcontainer を作り直してもトランスクリプトが残る。保管期間（`cleanupPeriodDays`、既定 30 日）をユーザー設定で伸ばすのはステージ 0 の MUST
 
+### コンテナに渡すもの
+
+エージェントに読ませたくないもの（ステージの確認シナリオ・ヒント）が見えないよう、`app` にはリポジトリ全体ではなく次だけをマウントする。並びはリポジトリと同じなので、`workspace` から `../fixtures` のような相対パスで参照できる。
+
+| コンテナ内 | 中身 | 書き込み |
+|---|---|---|
+| `/arcade/workspace` | `workspace/`（作業場所。VS Code はここを開く） | 可 |
+| `/arcade/requirements/games` `/arcade/requirements/common` | ゲーム要件・共通機能の要件 | 不可 |
+| `/arcade/fixtures` | フィクスチャ | 可（守る仕組みはステージ 3 で自分で作る） |
+| `/arcade/templates` | 記録のテンプレート | 不可 |
+
+- `requirements/stages/`・`hints/`・`.devcontainer/`・親リポジトリの `.git` は渡さない。ステージとヒントはホスト側で読む
+- コンテナの中で git を使うときは、`workspace/` で `git init` して独立したリポジトリにする（親リポジトリは `workspace/` の中身を追跡しない）
+
 ### 外向き通信の制限と監視
 
 `app` から外へ出られるのは `proxy` 経由の HTTP(S) だけで、宛先は [`.devcontainer/proxy/allowed-domains.txt`](.devcontainer/proxy/allowed-domains.txt) のドメインに限られる（npm・Maven Central・Gradle・GitHub・Anthropic・VS Code Marketplace など）。
 
 - `app` は外への経路がない内部ネットワークにいて、さらに `firewall` の iptables で `proxy` と `db` 以外への接続を拒否している。プロキシを通さない通信や、IP アドレス直指定での接続はできない
 - HTTPS の中身は復号しない。接続先のドメインに加えて、TLS で名乗るサーバー名（SNI）も許可リストと照らすので、許可ドメインを名乗って別のサイトへ繋ぐこともできない
-- `app` の中からは `.devcontainer/` を書き換えられない（読み取り専用）。エージェントが許可リストを広げることはできない
+- `.devcontainer/` は `app` に渡していないので、エージェントが許可リストを広げることはできない
 
 ホスト側の `.devcontainer` フォルダで次を実行する。
 

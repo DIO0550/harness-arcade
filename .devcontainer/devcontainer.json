@@ -9,7 +9,7 @@
   "runServices": ["app", "firewall", "proxy", "db"],
   // ウィンドウを閉じたらすべて止める
   "shutdownAction": "stopCompose",
-  "workspaceFolder": "/workspace",
+  "workspaceFolder": "/arcade/workspace",
   "remoteUser": "vscode",
 
   // イメージはホスト側で docker compose のビルドとして作る（.devcontainer/.env の設定もそのまま使われる）。

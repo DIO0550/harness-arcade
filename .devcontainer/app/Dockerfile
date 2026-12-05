@@ -63,8 +63,8 @@ RUN if [ "${USER_UID}" = "0" ]; then echo "USER_UID must not be 0: the dev user 
     && userdel -r ubuntu 2>/dev/null || true \
     && groupadd -o -g "${USER_GID}" "${USERNAME}" \
     && useradd -o -m -s /bin/bash -u "${USER_UID}" -g "${USER_GID}" "${USERNAME}" \
-    && mkdir -p /workspace \
-    && chown "${USER_UID}:${USER_GID}" /workspace
+    && mkdir -p /arcade/workspace \
+    && chown "${USER_UID}:${USER_GID}" /arcade/workspace
 
 USER ${USERNAME}
 
@@ -87,5 +87,5 @@ ENV HOME=/home/${USERNAME} \
     DISABLE_AUTOUPDATER=1 \
     SHELL=/bin/bash
 
-WORKDIR /workspace
+WORKDIR /arcade/workspace
 CMD ["sleep", "infinity"]

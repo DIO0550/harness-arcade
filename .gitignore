@@ -162,3 +162,7 @@ build/
 target/
 *.class
 .idea/
+
+# workspace は学習者のリポジトリ（コンテナ内で git init する）。親リポジトリでは中身を追跡しない
+/workspace/*
+!/workspace/README.md
