@@ -181,3 +181,6 @@ target/
 !/workspace/.claude/skills/
 /workspace/.claude/skills/*
 !/workspace/.claude/skills/session-log/
+
+# Claude Code のセッションが作るファイル（プロンプトの記録などを含むので追跡しない）
+/.claude/plugin-workspace/
