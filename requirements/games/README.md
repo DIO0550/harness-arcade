@@ -8,6 +8,7 @@
 | [マインスイーパー](minesweeper.md) | ★★ |
 | [リバーシ](reversi.md) | ★★★ |
 | [五目並べ](gomoku.md) | ★★★ |
+| [チェス](chess.md) | ★★★★ |
 
 ## 全ゲーム共通
 
