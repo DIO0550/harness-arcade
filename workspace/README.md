@@ -17,8 +17,8 @@ workspace/
 ├─ package.json          # pnpm の版を固定（packageManager）
 ├─ pnpm-workspace.yaml   # pnpm の設定（サプライチェーン対策を含む）
 ├─ pnpm-lock.yaml
-├─ frontend/             # React + React Router + Vite + TypeScript、テストは Vitest + Testing Library
-└─ backend/              # Spring Boot（Java 21・Gradle）+ PostgreSQL、マイグレーションは Flyway
+├─ frontend/             # React + React Router + Vite + TypeScript、テストは Vitest + Testing Library、lint は oxlint + Biome
+└─ backend/              # Spring Boot（Java 21・Gradle）+ PostgreSQL、マイグレーションは Flyway、lint は PMD
 ```
 
 ### 動かす
@@ -29,13 +29,17 @@ pnpm install
 pnpm --filter frontend dev
 pnpm --filter frontend test:run    # テスト
 pnpm --filter frontend build       # 型チェック + ビルド
+pnpm --filter frontend lint        # oxlint + Biome（lint と整形の検査）
+pnpm --filter frontend lint:fix    # 自動で直せるものを直す（整形を含む）
 
 # バックエンド（http://localhost:8080/api/health）。db には devcontainer の環境変数で繋がる
 cd backend
 ./gradlew bootRun
 ./gradlew test
+./gradlew check                    # テスト + PMD（lint）。PMD だけなら ./gradlew pmdMain pmdTest
 ```
 
+- lint の規則は既定のまま（oxlint は `correctness`、Biome は `recommended`、PMD は `quickstart`）。設定は `frontend/.oxlintrc.json`・`frontend/biome.json`・`backend/config/pmd/ruleset.xml`
 - テーブルは Flyway のマイグレーション（`backend/src/main/resources/db/migration/V1__*.sql`）で作る。Hibernate にはテーブルを作らせない設定（`ddl-auto=validate`）にしてある
 
 ### 依存を入れるときの決まり（`pnpm-workspace.yaml`）
