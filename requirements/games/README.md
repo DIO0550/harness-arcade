@@ -5,9 +5,14 @@
 | ゲーム | 難易度 |
 |---|---|
 | [24](24.md) | ★ |
+| [数字タイルの合体パズル](merge-tiles.md) | ★ |
 | [マインスイーパー](minesweeper.md) | ★★ |
+| [数独](sudoku.md) | ★★ |
+| [スネーク](snake.md) | ★★ |
+| [ブラックジャック](blackjack.md) | ★★ |
 | [リバーシ](reversi.md) | ★★★ |
 | [五目並べ](gomoku.md) | ★★★ |
+| [オンライン三目並べ](tictactoe-online.md) | ★★★ |
 | [チェス](chess.md) | ★★★★ |
 
 ## 全ゲーム共通
