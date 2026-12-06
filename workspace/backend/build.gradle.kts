@@ -1,5 +1,12 @@
 import org.springframework.boot.gradle.plugin.SpringBootPlugin
 
+// プラグインの依存（Spring Boot プラグインが引き込むもの）も版を固定する → buildscript-gradle.lockfile
+buildscript {
+    configurations.classpath {
+        resolutionStrategy.activateDependencyLocking()
+    }
+}
+
 plugins {
     java
     pmd
@@ -17,6 +24,12 @@ java {
 
 repositories {
     mavenCentral()
+}
+
+// 解決した版を gradle.lockfile に固定する。Gradle には pnpm の minimumReleaseAge に当たる仕組みがないため、
+// 依存の版は lockfile の差分で確かめてから入れる。依存を足す・上げるときは ./gradlew dependencies --write-locks
+dependencyLocking {
+    lockAllConfigurations()
 }
 
 dependencies {

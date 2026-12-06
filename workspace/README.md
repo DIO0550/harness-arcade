@@ -54,3 +54,4 @@ cd backend
 
 - どうしても新しい版が要るときは `minimumReleaseAgeExclude` に足す
 - Gradle は配布物（`gradle-wrapper.properties` の `distributionSha256Sum`）をハッシュで照合する
+- Gradle の依存は版を `backend/gradle.lockfile`（プラグインの依存は `backend/buildscript-gradle.lockfile`）に固定してある。Gradle には `minimumReleaseAge` に当たる仕組みがないので、依存を足す・上げるときは `./gradlew dependencies --write-locks` で lockfile を作り直し、差分に出た版を確かめてから入れる
