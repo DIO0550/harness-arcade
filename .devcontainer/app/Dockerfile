@@ -44,7 +44,10 @@ RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
     && apt-get install -y --no-install-recommends gh \
     && rm -rf /var/lib/apt/lists/*
 
+# pnpm は corepack で入れる。版は workspace/package.json の packageManager（ハッシュ付き）で固定し、
+# 初回の pnpm 実行時に registry.npmjs.org から取得する
 RUN corepack enable
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 
 # Claude Code はネイティブインストーラーで入れる（npm 版は使わない）。
 # root で HOME=/opt/claude に入れて /usr/local/bin にリンクし、開発ユーザーからは書き換えられないようにする。

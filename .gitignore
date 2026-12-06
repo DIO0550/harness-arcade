@@ -166,6 +166,14 @@ target/
 # workspace は学習者のリポジトリ（コンテナ内で git init する）。親リポジトリでは中身を追跡しない
 /workspace/*
 !/workspace/README.md
+# 雛形（学習の対象ではない環境部分）はリポジトリが渡す
+!/workspace/.gitignore
+!/workspace/.gitattributes
+!/workspace/package.json
+!/workspace/pnpm-workspace.yaml
+!/workspace/pnpm-lock.yaml
+!/workspace/frontend/
+!/workspace/backend/
 # 記録用の skill と、セッションを残す設定だけはリポジトリが渡す
 !/workspace/.claude/
 /workspace/.claude/*

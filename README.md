@@ -5,7 +5,7 @@ Claude Code などのコーディングエージェントで開発するとき�
 > ステータス: 構想中
 
 - **学習の目的はループエンジニアリング**: 人間の介入をどれだけ減らし、AI の動きを縛れるか。ゲームの完成は手段で、目的ではない
-- **完成品は渡さない**: アプリもハーネスの設定（`.claude/` など）も自分で作る。例外は記録用の skill `session-log` と、セッションを残す設定（`.claude/settings.json` の `cleanupPeriodDays`）だけ。完成品を渡すと、hooks などを「どう設定していけばいいか」が学べないため
+- **完成品は渡さない**: アプリもハーネスの設定（`.claude/` など）も自分で作る。例外は記録用の skill `session-log`、セッションを残す設定（`.claude/settings.json` の `cleanupPeriodDays`）、起動できるだけのアプリの雛形と pnpm・Gradle の設定（学ぶ対象ではない環境部分）だけ。完成品を渡すと、hooks などを「どう設定していけばいいか」が学べないため
 - **リポジトリが渡すのは要件**: ゲームの基本要件（最低限満たすべきもの）を示し、それ以上の拡張は自由
 - アプリ自体は普通の Web アプリ（React + React Router / Java + Spring Boot + PostgreSQL）。アプリの中で LLM やエージェントは動かさない
 
@@ -24,6 +24,9 @@ harness-arcade/
 │  ├─ symptoms.md          # 症状ごとのヒント
 │  └─ troubleshooting.md   # ハーネスが動かないとき
 └─ workspace/              # ここに実装する（または fork して別リポジトリで）
+   ├─ pnpm-workspace.yaml  # pnpm の設定（サプライチェーン対策）
+   ├─ frontend/            # 雛形: React + React Router + Vite
+   ├─ backend/             # 雛形: Spring Boot + PostgreSQL（Gradle）
    ├─ .claude/
    │  ├─ settings.json     # セッションを残す設定（cleanupPeriodDays: 9999）
    │  └─ skills/session-log/  # 記録用の skill
@@ -38,6 +41,7 @@ harness-arcade/
 | ヒント（症状ごとの問いかけ・縛り方の切り口） | CLAUDE.md、`.claude/settings.json` に足す設定、hooks、skills（記録用以外）、サブエージェント |
 | 記録用の skill（`session-log`） | — |
 | 開発環境（devcontainer） | — |
+| 雛形（起動できるだけのフロント・バックエンドと、pnpm・Gradle の設定） | — |
 
 ## 要件の読み方
 
@@ -82,7 +86,8 @@ VS Code の Dev Containers で開く（Docker が必要）。先に `.devcontain
 | `proxy` | Squid。許可リストのドメインだけを外へ中継し、すべての接続をログに出す |
 | `db` | PostgreSQL 17。DB 名・ユーザー・パスワードはすべて `arcade` |
 
-- ポート: 5173（Vite）、8080（Spring Boot）。Vite は `--host` を付けて起動する
+- ポート: 5173（Vite）、8080（Spring Boot）。Vite はホストから開けるよう設定済み（`vite.config.ts` の `server.host`）
+- pnpm は corepack で入り、版は `workspace/package.json` の `packageManager` で固定している。依存を入れるときの決まりは [workspace/README.md](workspace/README.md)
 - Spring Boot は環境変数 `SPRING_DATASOURCE_*` で `db` に繋がる（設定済み）。`psql` も引数なしで繋がる
 - セッションのトランスクリプトはずっと残す。`~/.claude` は名前付きボリューム `claude-config` に置いているので devcontainer を作り直しても消えず、保管期間もプロジェクトの設定 `workspace/.claude/settings.json` で `cleanupPeriodDays: 9999`（既定は 30 日。`0` は無期限ではなく設定エラーになる）にしてある
 

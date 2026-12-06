@@ -1,0 +1,29 @@
+# pnpm の設定（pnpm 12 は .npmrc から認証・レジストリ・TLS・プロキシ以外の設定を読まない）
+# 根拠: https://pnpm.io/supply-chain-security / https://pnpm.io/settings
+
+packages:
+  - frontend
+
+# 公開から 7 日（分で指定）経っていない版は入れない。
+# 乗っ取られたパッケージの悪意ある版は、多くが公開から数時間〜数日で見つかって取り下げられる。
+# 既定は 1 日（1440）
+minimumReleaseAge: 10080
+
+# 前の版より信頼の根拠（Trusted Publishing・provenance）が弱い版は入れない。
+# 乗っ取られたアカウントから手元で publish された版を止める
+trustPolicy: no-downgrade
+
+# 依存の依存が git リポジトリや tarball の URL を指すのを拒否する（既定で有効。明示しておく）
+blockExoticSubdeps: true
+
+# 依存のインストールスクリプト（postinstall など）は既定で実行しない。
+# 許可していないスクリプトを持つ依存があればインストールを失敗させる（既定で有効。明示しておく）
+strictDepBuilds: true
+# スクリプトの実行を許すパッケージ。必要になったら中身を確かめてから足す
+allowBuilds: {}
+
+# package.json に ^ を付けず、入った版をそのまま書く
+saveExact: true
+
+# package.json の engines と合わない依存は入れない
+engineStrict: true
