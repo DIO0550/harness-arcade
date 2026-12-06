@@ -1,0 +1,19 @@
+# 依存・ビルド成果物
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.gradle/
+build/
+*.class
+
+# 秘密情報
+.env
+.env.*
+!.env.example
+
+# エディタ・OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
