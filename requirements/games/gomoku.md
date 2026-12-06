@@ -1,7 +1,5 @@
 # 五目並べ（難易度 ★★★）
 
-フィクスチャ: [`fixtures/gomoku/`](../../fixtures/gomoku/)
-
 ## MUST
 
 - 15×15 の盤で交互に打つ
