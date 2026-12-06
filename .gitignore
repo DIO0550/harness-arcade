@@ -155,3 +155,21 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Java / Gradle / Maven
+.gradle/
+build/
+target/
+*.class
+.idea/
+
+# workspace は学習者のリポジトリ（コンテナ内で git init する）。親リポジトリでは中身を追跡しない
+/workspace/*
+!/workspace/README.md
+# 記録用の skill と、セッションを残す設定だけはリポジトリが渡す
+!/workspace/.claude/
+/workspace/.claude/*
+!/workspace/.claude/settings.json
+!/workspace/.claude/skills/
+/workspace/.claude/skills/*
+!/workspace/.claude/skills/session-log/
