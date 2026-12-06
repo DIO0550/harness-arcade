@@ -62,14 +62,14 @@ services:
       PGDATABASE: ${POSTGRES_DB:-arcade}
       PGUSER: ${POSTGRES_USER:-arcade}
       PGPASSWORD: ${POSTGRES_PASSWORD:-arcade}
-    # リポジトリ全体は渡さない。ステージ（確認シナリオ）・ヒント・.devcontainer・親の .git は
+    # リポジトリ全体は渡さない。ヒント・.devcontainer・親の .git は
     # エージェントに読ませたくないので、渡すものだけをリポジトリと同じ並びで /arcade に置く。
     # workspace から ../fixtures のような相対パスで参照できる。
     volumes:
       - ../workspace:/arcade/workspace
       - ../requirements/games:/arcade/requirements/games:ro
       - ../requirements/common:/arcade/requirements/common:ro
-      # フィクスチャは書き換えられる。エージェントに書き換えさせない仕組みはステージ 3 で学習者が作る
+      # フィクスチャは書き換えられる。エージェントに書き換えさせない仕組みは学習者が作る
       - ../fixtures:/arcade/fixtures
       # ~/.claude（セッションのトランスクリプト・ユーザー設定・ログイン情報）をコンテナの外に残す。
       # devcontainer を作り直しても /resume で前のセッションが見える

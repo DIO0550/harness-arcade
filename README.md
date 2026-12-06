@@ -17,8 +17,7 @@ harness-arcade/
 ├─ .devcontainer/          # 開発環境（外向き通信を許可リストで絞った devcontainer + PostgreSQL）
 ├─ requirements/
 │  ├─ games/               # ゲームの要件
-│  ├─ common/              # 共通機能（ユーザー登録・ログイン・記録）
-│  └─ stages/              # ハーネスのステージ（学習の軸）
+│  └─ common/              # 共通機能（ユーザー登録・ログイン・記録）
 ├─ fixtures/               # ルールの入力 → 期待結果（JSON）
 ├─ hints/
 │  ├─ perspectives.md      # 縛り方の切り口
@@ -35,9 +34,8 @@ harness-arcade/
 |---|---|
 | ゲーム要件（MUST/SHOULD/MAY） | ゲーム本体（フロント・バックエンド） |
 | 共通機能の要件（ユーザー・記録） | ユーザー登録・ログイン・記録 |
-| ステージ要件と確認シナリオ | CLAUDE.md、`.claude/settings.json` に足す設定、hooks、skills（記録用以外）、サブエージェント |
 | フィクスチャ（ゲームのルールの入力 → 期待結果） | フィクスチャを読むテスト |
-| 設計の問い・ヒント | — |
+| ヒント（症状ごとの問いかけ・縛り方の切り口） | CLAUDE.md、`.claude/settings.json` に足す設定、hooks、skills（記録用以外）、サブエージェント |
 | 記録用の skill（`session-log`） | — |
 | 開発環境（devcontainer） | — |
 
@@ -51,11 +49,9 @@ harness-arcade/
 
 ## 進め方
 
-最初に [ゲーム](requirements/games/) を 1 つ選び、そのゲーム 1 本を `workspace/` で作りながら全ステージを進める。ゲームごとにフォルダやアプリを分けない。2 つ目のゲームは卒業で足す。
+最初に [ゲーム](requirements/games/) を 1 つ選び、そのゲーム 1 本を `workspace/` で作る。ゲームごとにフォルダやアプリを分けない。
 
-学習の軸は「ゲーム」ではなく「ハーネスのステージ」（[requirements/stages/](requirements/stages/)）。ステージの要件はどのゲームでも満たせるように書いてある。
-
-毎ステージ「ハーネスなしでやらせる → 困るところを見る → ハーネスで直す」の流れにする。
+決まった順番や課題はない。まずハーネスなしで作らせ、困ったところを記録し、繰り返し出る困りごとをハーネスで直していく。何を作るかに迷ったら [hints/](hints/) の症状の一覧と切り口を見る。
 
 ### 記録からハーネスを育てる
 
@@ -70,7 +66,7 @@ harness-arcade/
   - 人が書くもの: このセッションの目的、結果の評価、やり直した理由、ハーネス化の候補を採用するか
 - 記録には、リポジトリが渡すプロジェクトの skill [`session-log`](workspace/.claude/skills/session-log/SKILL.md)（`workspace/.claude/skills/session-log/`）を使う。セッションの終わりや次のセッションの始めに「記録して」と頼む。普通のファイルなので、自分の記録の付け方に合わせて直してよい
   - 事実はトランスクリプトからスクリプトで集め、判断が要ることはユーザーに聞いて、`workspace/journal/` に 1 ファイルで書く
-  - 記録し忘れるようになったら、hook でリマインドする（ステージ 3 の MAY）
+  - 記録し忘れるようになったら、hook でリマインドする
 - 記録（要約した md）は git にコミットして残す。トランスクリプトそのものはコミットしない（`.env` の中身など、秘密情報が混ざることがある）
 
 ## 開発環境（devcontainer）
@@ -92,15 +88,15 @@ VS Code の Dev Containers で開く（Docker が必要）。先に `.devcontain
 
 ### コンテナに渡すもの
 
-エージェントに読ませたくないもの（ステージの確認シナリオ・ヒント）が見えないよう、`app` にはリポジトリ全体ではなく次だけをマウントする。並びはリポジトリと同じなので、`workspace` から `../fixtures` のような相対パスで参照できる。
+エージェントに読ませたくないもの（ヒント）が見えないよう、`app` にはリポジトリ全体ではなく次だけをマウントする。並びはリポジトリと同じなので、`workspace` から `../fixtures` のような相対パスで参照できる。
 
 | コンテナ内 | 中身 | 書き込み |
 |---|---|---|
 | `/arcade/workspace` | `workspace/`（作業場所。VS Code はここを開く） | 可 |
 | `/arcade/requirements/games` `/arcade/requirements/common` | ゲーム要件・共通機能の要件 | 不可 |
-| `/arcade/fixtures` | フィクスチャ | 可（守る仕組みはステージ 3 で自分で作る） |
+| `/arcade/fixtures` | フィクスチャ | 可（書き換えさせない仕組みは自分で作る） |
 
-- `requirements/stages/`・`hints/`・`.devcontainer/`・親リポジトリの `.git` は渡さない。ステージとヒントはホスト側で読む
+- `hints/`・`.devcontainer/`・親リポジトリの `.git` は渡さない。ヒントはホスト側で読む
 - コンテナの中で git を使うときは、`workspace/` で `git init` して独立したリポジトリにする（親リポジトリは `workspace/` の中身を追跡しない）
 
 ### 外向き通信の制限と監視

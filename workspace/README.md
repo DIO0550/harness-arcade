@@ -2,7 +2,7 @@
 
 ここに実装する（React + React Router のフロントと、Spring Boot + PostgreSQL のバックエンド）。
 
-- devcontainer では、このフォルダが `/arcade/workspace` として開かれる。ゲーム要件（`../requirements/games`）・共通機能の要件（`../requirements/common`）・フィクスチャ（`../fixtures`）も相対パスで見える。ステージとヒントはコンテナに渡していないので、ホスト側で読む
+- devcontainer では、このフォルダが `/arcade/workspace` として開かれる。ゲーム要件（`../requirements/games`）・共通機能の要件（`../requirements/common`）・フィクスチャ（`../fixtures`）も相対パスで見える。ヒントはコンテナに渡していないので、ホスト側で読む
 - このフォルダは自分のリポジトリにする（`git init`）。親リポジトリ（harness-arcade）は、このファイルと `.claude/settings.json`・`.claude/skills/session-log/` 以外の中身を追跡しない
 - 最初に選んだゲーム 1 本を、ここで 1 つのアプリとして作る（ゲームごとにフォルダを分けない）
 - `journal/` に記録（1 セッション 1 ファイル）を置き、コミットして残す。記録はプロジェクトの skill `session-log`（`.claude/skills/session-log/`）で付ける。トランスクリプトそのものはコミットしない（秘密情報が混ざることがある）
