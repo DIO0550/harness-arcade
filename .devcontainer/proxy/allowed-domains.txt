@@ -13,6 +13,10 @@ api.anthropic.com
 claude.ai
 platform.claude.com
 .frame.claudeusercontent.com
+# ネイティブ版の配布元（インストーラー・更新・更新の確認）と、プラグインの実行ファイルの取得先。
+# イメージのビルド時のインストールはホストのネットワークで行うのでここを通らない。
+# コンテナ内では自動更新を止めている（app/Dockerfile の DISABLE_AUTOUPDATER）
+downloads.claude.ai
 
 # --- GitHub（git clone / push、gh）---
 github.com
