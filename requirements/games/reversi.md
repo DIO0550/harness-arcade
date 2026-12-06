@@ -1,7 +1,5 @@
 # リバーシ（難易度 ★★★）
 
-フィクスチャ: [`fixtures/reversi/`](../../fixtures/reversi/)
-
 ## MUST
 
 - 8×8 の標準初期配置

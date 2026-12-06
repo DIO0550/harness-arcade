@@ -1,7 +1,5 @@
 # ブラックジャック（難易度 ★★）
 
-フィクスチャ: [`fixtures/blackjack/`](../../fixtures/blackjack/)
-
 ## MUST
 
 - 52 枚のデッキ 1 組をシャッフルして配る。シードで再現できる

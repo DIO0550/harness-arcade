@@ -1,7 +1,5 @@
 # マインスイーパー（難易度 ★★）
 
-フィクスチャ: [`fixtures/minesweeper/`](../../fixtures/minesweeper/)
-
 ## MUST
 
 - 幅・高さ・地雷数を指定できる

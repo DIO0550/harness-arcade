@@ -28,14 +28,13 @@ codeload.github.com
 # --- npm（React / Vite）---
 registry.npmjs.org
 
-# --- Java: Maven Central / Gradle / Spring Initializr ---
+# --- Java: Maven Central / Gradle ---
 repo.maven.apache.org
 repo1.maven.org
 plugins.gradle.org
 plugins-artifacts.gradle.org
 services.gradle.org
 downloads.gradle.org
-start.spring.io
 
 # --- VS Code（Dev Containers で開くとき）---
 # 根拠: https://code.visualstudio.com/docs/remote/faq#_what-are-the-connectivity-requirements-for-vs-code-server
@@ -43,6 +42,3 @@ start.spring.io
 marketplace.visualstudio.com
 .gallery.vsassets.io
 .gallerycdn.vsassets.io
-# Java の拡張機能が追加のファイルを取得することがある。必要なときだけ外す
-#download.visualstudio.microsoft.com
-#download.microsoft.com
