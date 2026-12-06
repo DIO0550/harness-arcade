@@ -1,0 +1,5 @@
+[
+  { "row": [2, 2, 2, 2], "direction": "left", "expected": { "row": [4, 4, 0, 0], "score": 8 } },
+  { "row": [4, 4, 8, 0], "direction": "left", "expected": { "row": [8, 8, 0, 0], "score": 8 } },
+  { "row": [2, 0, 0, 2], "direction": "left", "expected": { "row": [4, 0, 0, 0], "score": 4 } }
+]
