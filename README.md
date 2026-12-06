@@ -22,7 +22,7 @@ harness-arcade/
 ├─ fixtures/               # ルールの入力 → 期待結果（JSON）
 ├─ hints/
 │  ├─ perspectives.md      # 縛り方の切り口
-│  ├─ symptoms/            # 症状ごとのヒント
+│  ├─ symptoms.md          # 症状ごとのヒント
 │  └─ troubleshooting.md   # ハーネスが動かないとき
 └─ workspace/              # ここに実装する（または fork して別リポジトリで）
    ├─ .claude/

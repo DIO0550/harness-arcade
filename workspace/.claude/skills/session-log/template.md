@@ -7,7 +7,7 @@ duration_min:          # セッションから
 harness:               # その時点のハーネスの状態（タグなど）
 result:                # done / partial / gave_up（人が書く）
 interventions:         # 人間が介入した回数（一番大事な指標）
-hints_used: []         # 見たヒント（例: [false-done-2]）
+hints_used: []         # 見たヒント（hints/symptoms.md の症状）
 ---
 
 ## させたこと
